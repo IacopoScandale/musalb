@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "musalb"
+version = "2026.07.23"
+description = "Fast TUI / CLI editor for local music album metadata"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mutagen>=1.48.1",
+    "pillow>=12.3.0",
+    "rich>=15.0.0",
+    "rich-pixels>=3.0.1",
+    "textual>=8.2.8",
+]
+
+[dependency-groups]
+dev = [
+    "textual-dev>=1.8.0",
+]
+
+[project.scripts]
+musalb = "musalb.cli:main"

@@ -1,0 +1,254 @@
+/* Unified TCSS */
+
+Screen {
+    align: left top;
+    padding: 1;
+}
+
+Footer {
+    background: transparent;
+}
+
+FooterKey .footer-key--description {
+    color: $text-muted;
+}
+
+FooterKey:hover {
+    background: $primary 40%;
+}
+
+FooterKey:hover .footer-key--key{
+    color: $primary;
+}
+
+FooterKey:hover .footer-key--description{
+    color: $text;
+    text-style: bold;
+}
+
+/* --- STILE GLOBALE CONTENITORI (BOX) --- */
+#box-init-metadata, 
+#reformat-container, 
+#album-cover-container,
+#track-table-container,
+#track-details-container {
+    border: round $panel;
+    border-title-color: $primary;
+    border-title-style: bold;
+    padding: 1 2;
+}
+
+#album-main-container,
+#tracks-container,
+#tab1-content {
+    border: none;
+    padding: 0;
+}
+
+/* --- BOTTONI ELEGANTI ED UNIFICATI --- */
+Button {
+    border: none;
+    height: 1;
+    min-width: 0%;
+    padding: 0 2;
+    background: $secondary;
+    color: $text-muted;
+    text-style: none;
+}
+
+Button:focus, Button:hover {
+    background: $panel;
+    color: $primary;
+    text-style: bold;
+}
+
+#action-buttons {
+    margin-top: 1;
+    height: 1;
+}
+#action-buttons Button {
+    margin-right: 3;
+    margin-bottom: 0;
+}
+
+/* --- STILE INPUT E SELECT --- */
+Input, Select, Select > SelectCurrent {
+    border: none;
+    height: 1;
+    padding: 0;
+    margin-bottom: 0;
+    background: $surface;
+    color: $text;
+}
+
+Select { margin-bottom: 1; min-width: 100%; }
+Select > SelectCurrent { padding: 0 1; }
+
+Input:focus, Select:focus {
+    background: $background;
+    color: $accent;
+}
+
+.track-input {
+    /* max-width: 5; */
+    width: 1;
+    min-width: 1;
+}
+
+/* --- LAYOUT TAB 1 --- */
+#tab1-content {
+    width: 1fr;
+    height: 1fr;
+    margin-right: 1;
+}
+
+#box-init-metadata { height: 1fr; }
+#reformat-container { height: 40%; }
+
+#lbl_reformat_desc {
+    color: $text-muted;
+    margin-bottom: 1;
+}
+
+/* --- LAYOUT TAB 1: AREA COVER --- */
+#album-cover-container {
+    width: 1fr;
+    height: 1fr;
+    margin-left: 0;
+}
+
+#album-cover-preview {
+    height: 1fr;
+    content-align: center middle;
+    margin-bottom: 1;
+}
+
+/* Impostazione standard per le righe dei metadati */
+#album-cover-container Horizontal {
+    height: 1;
+}
+
+/* Forza la riga dell'errore ad espandersi verticalmente se il testo va a capo */
+#album-cover-container #row-cover-info-error {
+    height: auto;
+}
+
+.lbl-cover-key, .form-label {
+    width: 13;
+    text-style: bold;
+    color: $text-muted;
+}
+
+.lbl-cover-val {
+    width: 1fr;
+    color: $text-muted;
+    text-overflow: ellipsis;
+}
+
+/* Gestione testo Errore: supporta sia la vecchia classe che il nuovo ID */
+.lbl-cover-val.error-msg, 
+#val-cover-info-error {
+    color: $error;
+    text-style: italic bold;
+    height: auto;
+    text-wrap: wrap;
+    text-overflow: clip;
+}
+
+#row-cover-info-file, #row-cover-info-error {
+    margin-top: 1;
+}
+
+/* --- LAYOUT TAB 2 --- */
+#track-table-container {
+    width: 1fr;
+    height: 1fr;
+    margin-right: 1;
+}
+
+#track-table {
+    width: 1fr;
+    height: 1fr;
+    color: $text-muted;
+    background: transparent;
+}
+
+#track-table > .datatable--even-row,
+#track-table > .datatable--odd-row {
+    background: transparent;
+}
+
+#track-table > .datatable--header {
+    background: transparent;
+    color: $primary;
+    text-style: bold;
+}
+
+#track-table > .datatable--cursor {
+    background: $primary 40%;
+    /* color: $primary; */
+}
+
+/* Rimuove l'hover dalle righe del contenuto */
+#track-table > .datatable--hover {
+    background: transparent;
+}
+
+/* Rimuove l'hover specifico dall'header e ne congela lo stile originale */
+#track-table > .datatable--header-hover {
+    background: transparent;
+    color: $primary;
+    text-style: bold;
+}
+
+#track-details-container {
+    width: 1fr;
+    height: 1fr;
+    margin-left: 0;
+}
+
+#track-info-view {
+    height: auto;
+    margin-top: 1;
+    margin-bottom: 1;
+}
+
+#track-custom-header { margin-bottom: 1; }
+#tab-standard-tags #track-edit-form { margin-top: 1; }
+#track-edit-form #extra-fields-container { height: auto; }
+
+#tab-tracks .form-label {
+    /* metadata label spacing when form labels are in the standard tag section*/
+    width: 16;
+}
+
+#btn-save-track {
+    margin-top: 1;
+}
+
+
+/* --- ELEMENTI COMUNI --- */
+#dialog-title {
+    margin-bottom: 1;
+    text-style: italic;
+    color: $text-muted;
+}
+
+.primary-title {
+    color: $primary;
+    text-style: bold;
+    margin-top: 1;
+}
+
+.form-row {
+    height: 1;
+    margin-bottom: 0;
+}
+
+.track-separator {
+    width: auto;
+    margin: 0 1;
+    color: $primary;
+    text-style: bold;
+}
+
