@@ -29,15 +29,15 @@ def check_already_init(directory: Path | None = None) -> bool:
 
 def extract_embedded_pictures(filepath: Path) -> list[dict]:
     """
-    Estrae tutte le copertine incorporate in un file audio usando Mutagen.
+    extracts all embedded covers in an audio file if present
 
-    Restituisce una lista di dizionari, ognuno contenente:
-    - 'image': oggetto PIL Image
-    - 'mime': stringa (es. 'image/jpeg')
-    - 'type': intero (id standard)
-    - 'type_desc': stringa descrittiva del tipo di immagine
-    - 'description': stringa (descrizione personalizzata, se presente)
-    - 'size_bytes': intero
+    each returned dict contains:
+    - `image`: Image.Image
+    - `mime`: str (e.g. 'image/jpeg')
+    - `type`: int (standard id e.g., 3)
+    - `type_desc`: str (e.g., Cover (front))
+    - `description`: str
+    - `size_bytes`: int
     """
     covers = []
     try:
@@ -45,7 +45,7 @@ def extract_embedded_pictures(filepath: Path) -> list[dict]:
         if audio is None:
             return covers
 
-        # MP3 (ID3): trova tutti i tag APIC
+        # MP3 (ID3): find all APIC tags
         if hasattr(audio, "tags") and audio.tags:
             for tag_key, tag_value in audio.tags.items():
                 if tag_key.startswith("APIC"):
@@ -54,7 +54,7 @@ def extract_embedded_pictures(filepath: Path) -> list[dict]:
                         {
                             "image": Image.open(io.BytesIO(img_data)),
                             "mime": tag_value.mime,
-                            "type": tag_value.type,
+                            "type": int(tag_value.type),
                             "type_desc": EMBEDDED_PICTURE_TYPES.get(
                                 tag_value.type, "Unknown"
                             ),
@@ -63,7 +63,7 @@ def extract_embedded_pictures(filepath: Path) -> list[dict]:
                         }
                     )
 
-        # FLAC: blocco picture nativo (può contenere più immagini)
+        # FLAC: native picture block (can contain more than one image)
         if hasattr(audio, "pictures") and audio.pictures:
             for pic in audio.pictures:
                 img_data = pic.data
@@ -78,7 +78,7 @@ def extract_embedded_pictures(filepath: Path) -> list[dict]:
                     }
                 )
 
-        # OGG / OPUS (Vorbis Comments): array di immagini in base64
+        # OGG / OPUS (Vorbis Comments): base64 img array
         if hasattr(audio, "get") and audio.get("metadata_block_picture"):
             for b64_data in audio["metadata_block_picture"]:
                 pic = Picture(base64.b64decode(b64_data))

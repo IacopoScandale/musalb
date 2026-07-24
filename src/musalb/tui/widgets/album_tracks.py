@@ -471,6 +471,7 @@ class AlbumTracks(Static):
                     {
                         "pixels": pixels,
                         "mime": cover_dict.get("mime", "N/A"),
+                        "type": str(cover_dict.get("type", "")),
                         "type_desc": cover_dict.get("type_desc", "Unknown"),
                         "description": cover_dict.get("description", ""),
                         "size_bytes": cover_dict.get("size_bytes", 0),
@@ -596,9 +597,9 @@ class AlbumTracks(Static):
         )
         lbl_counter.update(f"Cover {self.cur_cover_idx + 1} of {total_covers}")
 
-        lbl_type.update(
-            f"{'Type':<14}[bold]{current_data.get('type_desc', 'Unknown')}[/bold]"
-        )
+        type_num: str = current_data.get("type", "")
+        type_desc: str = current_data.get("type_desc", "Unknown")
+        lbl_type.update(f"{'Type':<14}{type_num}: [bold]{type_desc}[/bold]")
 
         desc: str | None = current_data.get("description")
         lbl_desc.update(f"{'Description':<14}{desc}" if desc else "")
