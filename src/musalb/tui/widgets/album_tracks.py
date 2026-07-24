@@ -25,6 +25,7 @@ from textual.widgets import (
     TabbedContent,
     TabPane,
 )
+from textual.widgets._data_table import ColumnKey, RowKey
 
 from musalb.data.constants import (
     EXT_AUDIO,
@@ -47,8 +48,8 @@ class AlbumTracks(Static):
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self.current_track_path: Path | None = None
-        self.current_row_key = None
-        self.col_keys = None
+        self.current_row_key: RowKey | None = None
+        self.col_keys: list[ColumnKey] | None = None
         self.current_custom_keys: list[str] = []
         self._track_cache: dict[Path, dict] = {}
 
@@ -134,7 +135,7 @@ class AlbumTracks(Static):
                             "No cover available", id="track-cover-preview"
                         )
 
-    def refresh_table(self) -> None:
+    def refresh_table(self, target_key: RowKey | None = None) -> None:
         table = self.query_one("#track-table", DataTable)
 
         # init datatable columns if empty table
@@ -142,24 +143,21 @@ class AlbumTracks(Static):
             table.cursor_type = "row"
             self.col_keys = table.add_columns("#", "Filename", "Title")
 
-        # save current row idx to keep selection
-        # FIXME if track number changes, then also position changes...
-        current_row = 0
-        if table.rows:
-            try:
-                current_row = table.cursor_coordinate.row
-            except Exception:
-                pass
+        # if manually passed into target_key after renaming, or the one
+        # already saved in self.current_row_key
+        key_to_find: RowKey | None = target_key or self.current_row_key
 
         table.clear()
         self._populate_table(table)
 
         # reposition the cursor
-        if table.rows:
-            if current_row < len(table.rows):
-                table.move_cursor(row=current_row)
-            else:
-                table.move_cursor(row=len(table.rows) - 1)
+        if table.rows and key_to_find:
+            try:
+                new_row_idx: int = table.get_row_index(key_to_find)
+                table.move_cursor(row=new_row_idx)
+            except Exception:
+                # if the key does not exist anymore e.g., deleted file
+                table.move_cursor(row=0)
 
     def _populate_table(self, table: DataTable) -> None:
         music_files = [
@@ -274,6 +272,8 @@ class AlbumTracks(Static):
             table.move_cursor(row=len(table.rows) - 1)
 
         self.notify("Track correctly saved", severity="information")
+        # refresh table and update cursor position
+        self.refresh_table(target_key=RowKey(self.current_track_path.name))
 
     def _save_single_track(
         self, filepath: Path, track_data: dict, is_extra: bool = False
