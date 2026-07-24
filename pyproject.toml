@@ -4,10 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "musalb"
-version = "2026.07.23"
+version = "2026.07.24"
 description = "Fast TUI / CLI editor for local music album metadata"
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "Iacopo Scandale", email = "iacopo.scandale.is@gmail.com" }]
+license = { file = "LICENSE" }
 dependencies = [
     "mutagen>=1.48.1",
     "pillow>=12.3.0",
