@@ -222,7 +222,7 @@ Input:focus, Select:focus {
 }
 
 
-/* --- ELEMENTI COMUNI --- */
+/* common elements */
 #dialog-title {
     margin-bottom: 1;
     text-style: italic;
@@ -245,4 +245,47 @@ Input:focus, Select:focus {
     margin: 0 1;
     color: $primary;
     text-style: bold;
+}
+
+/* ================================================== */
+/* TAB 2: EMBEDDED COVER                              */
+/* ================================================== */
+
+#tab-embedded-artwork {
+    height: 1fr;
+}
+
+#track-cover-preview {
+    height: 1fr;
+    margin-bottom: 1;
+}
+
+#cover-details-container {
+    height: auto;
+    margin-bottom: 1;
+    color: $text-muted;
+}
+
+#cover-details-container Label {
+    height: 1;
+}
+
+#cover-nav-container {
+    height: auto;
+    width: auto;
+    align: center middle; /* Centra i bottoni e il testo orizzontalmente */
+}
+
+.nav-btn {
+    min-width: 5;
+    margin: 0 1;
+    color: $primary;
+    text-style: bold;
+}
+
+.nav-label {
+    color: $primary;
+    text-style: bold;
+    content-align: center middle;
+    min-width: 15; /* Larghezza fissa per evitare che i bottoni "ballino" cambiando numero */
 }

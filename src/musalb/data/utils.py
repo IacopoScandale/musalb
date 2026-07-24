@@ -6,7 +6,12 @@ from mutagen import File
 from mutagen.flac import Picture
 from PIL import Image
 
-from musalb.data.constants import DIR_MUSALB, EXT_IMG, JSON_METADATA
+from musalb.data.constants import (
+    DIR_MUSALB,
+    EMBEDDED_PICTURE_TYPES,
+    EXT_IMG,
+    JSON_METADATA,
+)
 
 
 def check_already_init(directory: Path | None = None) -> bool:
@@ -22,37 +27,77 @@ def check_already_init(directory: Path | None = None) -> bool:
     return json_metadata.exists()
 
 
-def extract_embedded_art(filepath: Path) -> Image.Image | None:
+def extract_embedded_pictures(filepath: Path) -> list[dict]:
     """
-    Estrae la copertina incorporata in un file audio usando Mutagen
-    e restituisce un'immagine Pillow pronta per essere renderizzata.
+    Estrae tutte le copertine incorporate in un file audio usando Mutagen.
+
+    Restituisce una lista di dizionari, ognuno contenente:
+    - 'image': oggetto PIL Image
+    - 'mime': stringa (es. 'image/jpeg')
+    - 'type': intero (id standard)
+    - 'type_desc': stringa descrittiva del tipo di immagine
+    - 'description': stringa (descrizione personalizzata, se presente)
+    - 'size_bytes': intero
     """
+    covers = []
     try:
         audio = File(filepath)
         if audio is None:
-            return None
+            return covers
 
-        # MP3 (ID3): find APIC tag (Attached Picture)
+        # MP3 (ID3): trova tutti i tag APIC
         if hasattr(audio, "tags") and audio.tags:
             for tag_key, tag_value in audio.tags.items():
                 if tag_key.startswith("APIC"):
-                    return Image.open(io.BytesIO(tag_value.data))
+                    img_data = tag_value.data
+                    covers.append(
+                        {
+                            "image": Image.open(io.BytesIO(img_data)),
+                            "mime": tag_value.mime,
+                            "type": tag_value.type,
+                            "type_desc": EMBEDDED_PICTURE_TYPES.get(
+                                tag_value.type, "Unknown"
+                            ),
+                            "description": tag_value.desc,
+                            "size_bytes": len(img_data),
+                        }
+                    )
 
-        # FLAC: native picture block
+        # FLAC: blocco picture nativo (può contenere più immagini)
         if hasattr(audio, "pictures") and audio.pictures:
-            return Image.open(io.BytesIO(audio.pictures[0].data))
+            for pic in audio.pictures:
+                img_data = pic.data
+                covers.append(
+                    {
+                        "image": Image.open(io.BytesIO(img_data)),
+                        "mime": pic.mime,
+                        "type": pic.type,
+                        "type_desc": EMBEDDED_PICTURE_TYPES.get(pic.type, "Unknown"),
+                        "description": pic.desc,
+                        "size_bytes": len(img_data),
+                    }
+                )
 
-        # 3. OGG / OPUS (Vorbis Comments): base64 encoded img
+        # OGG / OPUS (Vorbis Comments): array di immagini in base64
         if hasattr(audio, "get") and audio.get("metadata_block_picture"):
-            b64_data = audio["metadata_block_picture"][0]
-            # reconstruct mutagen Picture from decoded data
-            picture = Picture(base64.b64decode(b64_data))
-            return Image.open(io.BytesIO(picture.data))
+            for b64_data in audio["metadata_block_picture"]:
+                pic = Picture(base64.b64decode(b64_data))
+                img_data = pic.data
+                covers.append(
+                    {
+                        "image": Image.open(io.BytesIO(img_data)),
+                        "mime": pic.mime,
+                        "type": pic.type,
+                        "type_desc": EMBEDDED_PICTURE_TYPES.get(pic.type, "Unknown"),
+                        "description": pic.desc,
+                        "size_bytes": len(img_data),
+                    }
+                )
 
     except Exception:
         pass
 
-    return None
+    return covers
 
 
 def get_cover_info(imagepath: Path) -> dict:

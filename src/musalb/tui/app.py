@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from PIL import Image
 from textual import on
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal
@@ -162,27 +163,40 @@ class MusalbApp(App):
         # update dynamic app theme!
         self.update_dynamic_theme(cover_filename)
 
-    def update_dynamic_theme(self, cover_filename: str) -> None:
+    def update_dynamic_theme(self, cover: str | Image.Image) -> None:
         """
         Changes the theme depending on the cover_filename:
         - if cover filename is an image extracts the theme from it
         - else if not selected (""), or other cases, applies the default
           `MUSALB_THEME`
         """
-        cover_path: Path = self.directory / cover_filename
-        if not cover_filename:
-            self.theme = MUSALB_THEME.name
-        elif cover_path.is_file() and cover_path.suffix in EXT_IMG:
-            new_theme_name: str = get_safe_dynamic_theme_name(cover_path)
+        if isinstance(cover, Image.Image):
+            new_theme_name: str = get_safe_dynamic_theme_name(cover)
 
             if new_theme_name in self.available_themes.keys():
                 self.theme = new_theme_name
             else:
-                new_theme: Theme = generate_theme_from_cover(cover_path, new_theme_name)
+                new_theme: Theme = generate_theme_from_cover(cover, new_theme_name)
                 self.register_theme(new_theme)
                 self.theme = new_theme_name
-        else:
-            self.theme = MUSALB_THEME.name
+
+        elif isinstance(cover, str):
+            cover_path: Path = self.directory / cover
+            if not cover:
+                self.theme = MUSALB_THEME.name
+            elif cover_path.is_file() and cover_path.suffix in EXT_IMG:
+                new_theme_name: str = get_safe_dynamic_theme_name(cover_path)
+
+                if new_theme_name in self.available_themes.keys():
+                    self.theme = new_theme_name
+                else:
+                    new_theme: Theme = generate_theme_from_cover(
+                        cover_path, new_theme_name
+                    )
+                    self.register_theme(new_theme)
+                    self.theme = new_theme_name
+            else:
+                self.theme = MUSALB_THEME.name
 
     def action_refresh_tracks(self) -> None:
         """
@@ -195,7 +209,7 @@ class MusalbApp(App):
     def _btn_save_musalb_metadata(self, msg: AlbumMetadata.SaveMsg) -> None:
         # save metadata on disk
         merge_musalb_data(self.directory, msg.metadata)
-        # also update also app state
+        # also update app state
         self.musalb_data.update(msg.metadata)
         if not msg.silent:
             self.notify("Metadata saved!")
