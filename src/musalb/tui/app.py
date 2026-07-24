@@ -51,7 +51,6 @@ class MusalbApp(App):
             directory if directory is not None else Path(".").resolve()
         )
         self.musalb_data: dict = get_musalb_data(self.directory)
-        # self.result = None
 
         self.available_covers: list[str] = [
             file.name
@@ -66,7 +65,7 @@ class MusalbApp(App):
             if self.initial_cover in self.available_covers:
                 self.current_cover_idx = self.available_covers.index(self.initial_cover)
             else:
-                # wrong or changed filename: take the first
+                # case wrong or changed filename: take the first
                 self.musalb_data["cover"] = self.available_covers[0]
                 self.initial_cover: str = self.available_covers[0]
                 self.current_cover_idx = 0
@@ -87,11 +86,15 @@ class MusalbApp(App):
 
     def compose(self) -> ComposeResult:
         with TabbedContent(id="main-tabs"):
+            # ==========================================================
             # tab 1: album metadata
+            # ==========================================================
             with TabPane("Edit Album Metadata", id="tab-album"):
                 yield AlbumMetadata()
 
+            # ==========================================================
             # tab 2: album tracks
+            # ==========================================================
             with TabPane("Album Tracks", id="tab-tracks"):
                 yield AlbumTracks()
 
@@ -144,17 +147,15 @@ class MusalbApp(App):
         filepath: Path = self.directory / cover_filename
         cover_info: dict[str, str] = get_cover_info(filepath)
 
-        for key in (
-            KEY_COVER_INFO
-        ):  # ["File", "Dimensions", "Size", "Format", "Mode", "Error"]:
+        for key in KEY_COVER_INFO:
             row: Horizontal = self.query_one(
                 f"#row-cover-info-{key.lower()}", Horizontal
             )
             val_label = self.query_one(f"#val-cover-info-{key.lower()}", Label)
 
             if key in cover_info:
-                row.display = True  # Mostra la riga (es. Format)
-                val_label.update(str(cover_info[key]))  # Aggiorna il testo
+                row.display = True
+                val_label.update(str(cover_info[key]))
             else:
                 row.display = False  # hide row
 

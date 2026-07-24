@@ -38,7 +38,7 @@ def parse_arguments() -> Namespace:
         init_parser.add_argument(
             f"--{label}",
             type=str,
-            default="",
+            default=None,
             help=(
                 f"Set the {label} metadata for the entire album (use commas"
                 + "to separate eventual multiple fields)"
@@ -61,7 +61,7 @@ def parse_arguments() -> Namespace:
     # )
 
     # ==================================================================
-    # reformat subcommand
+    # info subcommand
     # ==================================================================
     info_parser: ArgumentParser = subparsers.add_parser(  # noqa: F841
         COMM_INFO,
@@ -101,7 +101,7 @@ def main() -> None:
     elif args.command == COMM_INIT:
         from musalb.commands.init import comm_init
 
-        metadata: dict[str, str] = {
+        metadata: dict[str, str | None] = {
             lbl: getattr(args, lbl) for lbl in INIT_METADATA_LABELS
         }
         comm_init(args.dir, metadata)

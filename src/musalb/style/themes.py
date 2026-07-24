@@ -57,7 +57,7 @@ def generate_theme_from_cover(
         img = img.resize((1, 1), resample=Image.Resampling.BILINEAR)
         r, g, b = img.getpixel((0, 0))  # type: ignore
 
-        # 2. Convertiamo in HSV (Tonalità, Saturazione, Valore/Luminosità)
+        # convert in HSV
         h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
 
         # dynamic theme colors:

@@ -7,15 +7,6 @@ from musalb.data.utils import check_already_init
 from musalb.style.themes import console
 
 
-def get_init_data(json_metadata: Path) -> dict:
-    """Carica i dati di inizializzazione dal file JSON del progetto."""
-    try:
-        with open(json_metadata, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return dict()
-
-
 def get_musalb_data(album_dir: Path) -> dict:
     """
     Scans in `album_dir` directory for the `DIR_MUSALB/JSON_METADATA`
@@ -65,10 +56,7 @@ def merge_musalb_data(
         old_data = dict()
 
     # ignore empty fields in new_data
-    merged_data: dict[str, str] = {
-        **old_data,
-        **{k: v for k, v in new_data.items() if v},
-    }
+    merged_data: dict[str, str] = {**old_data, **new_data}
     # input(f"{merged_data = }")
 
     with open(json_metadata, "w", encoding="utf-8") as f:

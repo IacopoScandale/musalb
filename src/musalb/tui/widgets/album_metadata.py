@@ -64,9 +64,7 @@ class AlbumMetadata(Static):
 
                 yield Button("Change Cover", id="btn-cover")  # Cycle Cover File
 
-                for key in (
-                    KEY_COVER_INFO
-                ):  # ["File,", "Dimensions", "Size", "Format", "Mode", "Error"]:
+                for key in KEY_COVER_INFO:
                     with Horizontal(id=f"row-cover-info-{key.lower()}"):
                         is_error: bool = key == "Error"
                         key_class: str = (
@@ -141,7 +139,7 @@ class AlbumMetadata(Static):
     def _reformat_worker(self, album_directory: Path, metadata: dict) -> None:
         """Esegue il reformat sui file usando la libreria esterna."""
         try:
-            # TODO: display wrong result strings in the reformat box (from apply_metadata)
+            # TODO: display correct / wrong result strings in the reformat box (from apply_metadata)
             res_msg: dict[str, str | None] = apply_metadata(album_directory, metadata)
 
             # success

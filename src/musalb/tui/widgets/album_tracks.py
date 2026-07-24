@@ -61,7 +61,9 @@ class AlbumTracks(Static):
             # box right track details
             with Vertical(id="track-details-container"):
                 with TabbedContent(id="track-tabs"):
+                    # ==================================================
                     # tab: standard tags
+                    # ==================================================
                     with TabPane("Standard Tags", id="tab-standard-tags"):
                         with Horizontal(classes="form-row", id="filename-row"):
                             yield Label("File", classes="form-label")
@@ -112,7 +114,9 @@ class AlbumTracks(Static):
 
                         yield Static("", id="track-encoding-view")
 
+                    # ==================================================
                     # tab: extra tabs
+                    # ==================================================
                     with TabPane("Extra Tags", id="tab-extra-tags"):
                         with Horizontal(classes="form-row", id="track-custom-header"):
                             yield Label("File", classes="form-label")
@@ -122,7 +126,9 @@ class AlbumTracks(Static):
                             pass
                         yield Button("Save Extra Tags", id="btn-save-extra-tags")
 
+                    # ==================================================
                     # tab: embedded cover
+                    # ==================================================
                     with TabPane("Embedded Cover", id="tab-embedded-artwork"):
                         yield CoverPreview(
                             "No cover available", id="track-cover-preview"
@@ -131,12 +137,13 @@ class AlbumTracks(Static):
     def refresh_table(self) -> None:
         table = self.query_one("#track-table", DataTable)
 
-        # Se la tabella è vuota, inizializza le colonne
+        # init datatable columns if empty table
         if not table.columns:
             table.cursor_type = "row"
             self.col_keys = table.add_columns("#", "Filename", "Title")
 
-        # Salva la riga corrente per non perdere la selezione
+        # save current row idx to keep selection
+        # FIXME if track number changes, then also position changes...
         current_row = 0
         if table.rows:
             try:
@@ -147,7 +154,7 @@ class AlbumTracks(Static):
         table.clear()
         self._populate_table(table)
 
-        # Riposiziona il cursore
+        # reposition the cursor
         if table.rows:
             if current_row < len(table.rows):
                 table.move_cursor(row=current_row)
@@ -238,7 +245,7 @@ class AlbumTracks(Static):
         if not self.current_track_path or not self.current_track_path.exists():
             return
 
-        new_data = {
+        new_data: dict[str, str] = {
             field: self.query_one(f"#trk_{field}", Input).value
             for field in TRACK_FORM_FIELDS
         }
@@ -271,7 +278,7 @@ class AlbumTracks(Static):
     def _save_single_track(
         self, filepath: Path, track_data: dict, is_extra: bool = False
     ) -> None:
-        ext = filepath.suffix.lower()
+        ext: str = filepath.suffix.lower()
         try:
             if ext in EXT_AUDIO_VORBIS_COMMENTS:
                 if ext == ".flac":
@@ -307,8 +314,8 @@ class AlbumTracks(Static):
 
                 # Gestione salvataggio track/tracktotal unificato per MP3
                 if not is_extra:
-                    t_val = track_data.get("track", "")
-                    tt_val = track_data.get("tracktotal", "")
+                    t_val: str = track_data.get("track", "")
+                    tt_val: str = track_data.get("tracktotal", "")
 
                     if t_val or tt_val:
                         if t_val and tt_val:
@@ -372,7 +379,7 @@ class AlbumTracks(Static):
         filename = event.row_key.value
         if not filename:
             return
-        filepath = self.app.directory / filename
+        filepath: Path = self.app.directory / filename
         self.current_track_path = filepath
         self.current_row_key = event.row_key
 
@@ -437,25 +444,25 @@ class AlbumTracks(Static):
         self.query_one("#lbl_bitrate", Label).update(f"{bitrate_kbps} kbps")
         self.query_one("#lbl_duration", Label).update(f"{mins}:{secs:02d}")
 
-        # --- GESTIONE E NORMALIZZAZIONE TAG IN LETTURA ---
+        # tags
         for field in TRACK_FORM_FIELDS:
             val = tags.get(field)
 
-            # Gestione specifica numero traccia
+            # track number
             if field == "track":
                 if not val:
                     val = tags.get("tracknumber")
                 if val and "/" in str(val):
-                    val = str(val).split("/")[0]  # Prende solo X da X/Y
+                    val = str(val).split("/")[0]  # take x from x/y
 
-            # Gestione specifica tracktotal
+            # track total
             elif field == "tracktotal":
                 if not val:
-                    val = tags.get("totaltracks")  # Fallback nome Vorbis alternativo
+                    val = tags.get("totaltracks")  # try alt name (for compatibility)
                 if not val:
                     tn = tags.get("tracknumber") or tags.get("track")
                     if tn and "/" in str(tn):
-                        val = str(tn).split("/")[1]  # Prende solo Y da X/Y
+                        val = str(tn).split("/")[1]  # take y from x/y
 
             elif field == "date" and not val:
                 val = tags.get("year")

@@ -26,7 +26,7 @@ FooterKey:hover .footer-key--description{
     text-style: bold;
 }
 
-/* --- STILE GLOBALE CONTENITORI (BOX) --- */
+/* boxes */
 #box-init-metadata, 
 #reformat-container, 
 #album-cover-container,
@@ -45,7 +45,7 @@ FooterKey:hover .footer-key--description{
     padding: 0;
 }
 
-/* --- BOTTONI ELEGANTI ED UNIFICATI --- */
+/* buttons */
 Button {
     border: none;
     height: 1;
@@ -71,7 +71,7 @@ Button:focus, Button:hover {
     margin-bottom: 0;
 }
 
-/* --- STILE INPUT E SELECT --- */
+/* input and select */
 Input, Select, Select > SelectCurrent {
     border: none;
     height: 1;
@@ -95,7 +95,7 @@ Input:focus, Select:focus {
     min-width: 1;
 }
 
-/* --- LAYOUT TAB 1 --- */
+/* tab 1 */
 #tab1-content {
     width: 1fr;
     height: 1fr;
@@ -110,7 +110,7 @@ Input:focus, Select:focus {
     margin-bottom: 1;
 }
 
-/* --- LAYOUT TAB 1: AREA COVER --- */
+/* tab 1: cover */
 #album-cover-container {
     width: 1fr;
     height: 1fr;
@@ -123,12 +123,10 @@ Input:focus, Select:focus {
     margin-bottom: 1;
 }
 
-/* Impostazione standard per le righe dei metadati */
 #album-cover-container Horizontal {
     height: 1;
 }
 
-/* Forza la riga dell'errore ad espandersi verticalmente se il testo va a capo */
 #album-cover-container #row-cover-info-error {
     height: auto;
 }
@@ -145,7 +143,6 @@ Input:focus, Select:focus {
     text-overflow: ellipsis;
 }
 
-/* Gestione testo Errore: supporta sia la vecchia classe che il nuovo ID */
 .lbl-cover-val.error-msg, 
 #val-cover-info-error {
     color: $error;
@@ -159,7 +156,7 @@ Input:focus, Select:focus {
     margin-top: 1;
 }
 
-/* --- LAYOUT TAB 2 --- */
+/* tab 2 */
 #track-table-container {
     width: 1fr;
     height: 1fr;
@@ -189,12 +186,10 @@ Input:focus, Select:focus {
     /* color: $primary; */
 }
 
-/* Rimuove l'hover dalle righe del contenuto */
 #track-table > .datatable--hover {
     background: transparent;
 }
 
-/* Rimuove l'hover specifico dall'header e ne congela lo stile originale */
 #track-table > .datatable--header-hover {
     background: transparent;
     color: $primary;
@@ -251,4 +246,3 @@ Input:focus, Select:focus {
     color: $primary;
     text-style: bold;
 }
-

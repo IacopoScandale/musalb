@@ -32,26 +32,24 @@ def extract_embedded_art(filepath: Path) -> Image.Image | None:
         if audio is None:
             return None
 
-        # 1. MP3 (ID3) - Cerca il tag APIC (Attached Picture)
+        # MP3 (ID3): find APIC tag (Attached Picture)
         if hasattr(audio, "tags") and audio.tags:
             for tag_key, tag_value in audio.tags.items():
                 if tag_key.startswith("APIC"):
                     return Image.open(io.BytesIO(tag_value.data))
 
-        # 2. FLAC - Gestione nativa del blocco Picture
+        # FLAC: native picture block
         if hasattr(audio, "pictures") and audio.pictures:
             return Image.open(io.BytesIO(audio.pictures[0].data))
 
-        # 3. OGG / OPUS (Vorbis Comments) - Immagine decodificata in Base64
+        # 3. OGG / OPUS (Vorbis Comments): base64 encoded img
         if hasattr(audio, "get") and audio.get("metadata_block_picture"):
             b64_data = audio["metadata_block_picture"][0]
-            # Ricostruiamo l'oggetto Picture di Mutagen dai dati decodificati
+            # reconstruct mutagen Picture from decoded data
             picture = Picture(base64.b64decode(b64_data))
             return Image.open(io.BytesIO(picture.data))
 
-    except Exception as e:
-        # Silenziamo l'errore per non far crashare la TUI,
-        # in produzione potresti usare logging.error(e)
+    except Exception:
         pass
 
     return None
@@ -64,8 +62,8 @@ def get_cover_info(imagepath: Path) -> dict:
     returns dict[
         "Dimensions": "800x800"
         "Size": "4.24 MB" o "450.12 KB"
-        "Format": ,
-        "Mode": ,
+        "Format": "JPEG",
+        "Mode": "RGB",
     ]
     """
     if not imagepath.is_file():
@@ -80,7 +78,7 @@ def get_cover_info(imagepath: Path) -> dict:
     size_bytes: int = imagepath.stat().st_size
 
     if size_bytes < 1024 * 1024:
-        size_str = f"{size_bytes / 1024:.2f} KB"
+        size_str: str = f"{size_bytes / 1024:.2f} KB"
     else:
         size_str = f"{size_bytes / (1024 * 1024):.2f} MB"
 
