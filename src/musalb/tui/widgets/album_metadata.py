@@ -146,10 +146,11 @@ class AlbumMetadata(Static):
             self.app.call_from_thread(
                 self._reformat_completed, success=True, result_messages=res_msg
             )
-        except Exception as e:
+        # capture everything: do not lose silent errors
+        except Exception as e:  # noqa: BLE001
             # failure
             self.app.call_from_thread(
-                self.notify, f"Error during reformat: \n{repr(e)}", severity="error"
+                self.notify, f"Error during reformat: \n{e!r}", severity="error"
             )
             self.app.call_from_thread(self._reformat_completed, success=False)
 
@@ -181,5 +182,3 @@ class AlbumMetadata(Static):
         """
         Message to notify reformat was completed with success
         """
-
-        pass

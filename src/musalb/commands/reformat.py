@@ -28,7 +28,7 @@ def apply_metadata(album_directory: Path, metadata: dict) -> dict[str, str | Non
     """
     returns
     """
-    result_messages: dict[str, str | None] = dict()
+    result_messages: dict[str, str | None] = {}
     for f in album_directory.iterdir():
         if f.is_file():
             file_ext: str = f.suffix.lower()
@@ -80,11 +80,11 @@ def apply_vorbis_comments(file: Path, metadata: dict) -> str | None:
         audio["DATE"] = [str(metadata["year"])]
         audio["year"] = [str(metadata["year"])]
 
-    if "tracktotal" in metadata and metadata["tracktotal"]:
+    if metadata.get("tracktotal"):
         audio["TRACKTOTAL"] = [str(metadata["tracktotal"])]
 
     if "genre" in metadata and isinstance(metadata["genre"], str):
-        genres = [g.strip() for g in metadata["genre"].split(",")]
+        genres: list[str] = [g.strip() for g in metadata["genre"].split(",")]
         audio["GENRE"] = genres
 
     # cover
@@ -142,11 +142,11 @@ def apply_id3(file: Path, metadata: dict) -> str | None:
         audio_text["date"] = [str(metadata["year"])]
 
     # tracktotal for ID3
-    if "tracktotal" in metadata and metadata["tracktotal"]:
+    if metadata.get("tracktotal"):
         trk_tot_val: str = str(metadata["tracktotal"]).strip()
         trk_num: str = ""
 
-        if "tracknumber" in audio_text and audio_text["tracknumber"]:
+        if audio_text.get("tracknumber"):
             tracknumber = str(audio_text["tracknumber"][0])
             trk_num = tracknumber.split("/")[0] if "/" in tracknumber else tracknumber
 
@@ -171,9 +171,7 @@ def apply_id3(file: Path, metadata: dict) -> str | None:
                 audio_img.add_tags()
             else:
                 # remove all old covers (APIC) before adding the new one
-                old_apics = [
-                    key for key in audio_img.tags.keys() if key.startswith("APIC")
-                ]
+                old_apics = [key for key in audio_img.tags if key.startswith("APIC")]
                 for key in old_apics:
                     del audio_img.tags[key]
 
@@ -198,7 +196,7 @@ def apply_id3(file: Path, metadata: dict) -> str | None:
     # if empty cover field, then remove the covers
     else:
         if audio_img.tags is not None:
-            all_apics = [key for key in audio_img.tags.keys() if key.startswith("APIC")]
+            all_apics = [key for key in audio_img.tags if key.startswith("APIC")]
             if all_apics:
                 for key in all_apics:
                     del audio_img.tags[key]

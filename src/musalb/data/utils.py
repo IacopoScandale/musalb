@@ -1,10 +1,11 @@
 import base64
 import io
+import logging
 from pathlib import Path
 
 from mutagen import File
 from mutagen.flac import Picture
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from musalb.data.constants import (
     DIR_MUSALB,
@@ -13,6 +14,8 @@ from musalb.data.constants import (
     JSON_METADATA,
 )
 
+logger: logging.Logger = logging.getLogger(__name__)
+
 
 def check_already_init(directory: Path | None = None) -> bool:
     """
@@ -20,7 +23,7 @@ def check_already_init(directory: Path | None = None) -> bool:
     constant DIR_MUSALB), False otherwise
     """
     if directory is None:
-        directory = Path(".").resolve()
+        directory = Path.cwd().resolve()
     dir_musalb: Path = directory / DIR_MUSALB
     json_metadata: Path = dir_musalb / JSON_METADATA
 
@@ -95,7 +98,7 @@ def extract_embedded_pictures(filepath: Path) -> list[dict]:
                 )
 
     except Exception:
-        pass
+        logger.exception("Failed to extract embedded pictures from %s", filepath)
 
     return covers
 
@@ -113,7 +116,7 @@ def get_cover_info(imagepath: Path) -> dict:
     """
     if not imagepath.is_file():
         # return {"Error": f"File '{imagepath}' not found"}
-        return dict()
+        return {}
     if imagepath.suffix.lower() not in EXT_IMG:
         return {
             "Error": f"Cover extension ({imagepath.suffix}) not supported\nplease use {EXT_IMG}"
@@ -138,5 +141,6 @@ def get_cover_info(imagepath: Path) -> dict:
                 "Format": img.format,
                 "Mode": img.mode,
             }
-    except Exception as e:
-        return {"Error": f"Cannot read image: {repr(e)}"}
+    except (UnidentifiedImageError, OSError) as e:
+        logger.exception("Cannot read image: %s", imagepath)
+        return {"Error": f"Cannot read image: {e!r}"}

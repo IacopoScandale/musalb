@@ -1,12 +1,16 @@
 import colorsys
 import hashlib
+import logging
 import re
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from rich.console import Console
 from rich.theme import Theme as ThemeRich
 from textual.theme import Theme as ThemeTextual
+
+logger: logging.Logger = logging.getLogger(__name__)
+
 
 BACKGROUND = "#080c10"
 SURFACE = "#10161e"
@@ -57,7 +61,8 @@ def generate_theme_from_cover(
     if isinstance(image, Path):
         try:
             img: Image.Image = Image.open(image).convert("RGB")
-        except Exception:
+        except (UnidentifiedImageError, OSError):
+            logger.exception("Failed to open cover image for theme: %s", image)
             return MUSALB_THEME
 
     elif isinstance(image, Image.Image):
@@ -67,7 +72,8 @@ def generate_theme_from_cover(
     try:
         img = img.resize((1, 1), resample=Image.Resampling.BILINEAR)
         r, g, b = img.getpixel((0, 0))  # type: ignore
-    except Exception:
+    except (OSError, ValueError, TypeError):
+        logger.exception("Failed to extract average color from cover image: %s", image)
         return MUSALB_THEME
 
     # convert in HSV

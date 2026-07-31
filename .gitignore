@@ -1,7 +1,11 @@
+# python
 __pycache__
-musalb.egg-info
+*.egg-info
 test
 
-TODO.md
+# logging file
+musalb.log
 
+# other project files
+TODO.md
 album.tcss

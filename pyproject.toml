@@ -25,3 +25,6 @@ dev = [
 
 [project.scripts]
 musalb = "musalb.cli:main"
+
+[tool.ruff.lint]
+ignore = ["SIM117"]

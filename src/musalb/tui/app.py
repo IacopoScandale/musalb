@@ -1,10 +1,13 @@
 from pathlib import Path
+from typing import ClassVar
 
 from PIL import Image
 from textual import on
 from textual.app import App, ComposeResult
+from textual.binding import BindingType
 from textual.containers import Horizontal
 from textual.theme import Theme
+from textual.types import CSSPathType
 from textual.widgets import (
     DataTable,
     Footer,
@@ -32,8 +35,8 @@ from musalb.tui.widgets.cover_preview import CoverPreview
 
 
 class MusalbApp(App):
-    CSS_PATH = CSS_ALBUM
-    BINDINGS = [
+    CSS_PATH: ClassVar[CSSPathType | None] = CSS_ALBUM
+    BINDINGS: ClassVar[list[BindingType]] = [
         ("ctrl+q", "quit", "quit"),
         ("ctrl+r", "refresh_tracks", "refresh tracks"),
         # TODO
@@ -49,7 +52,7 @@ class MusalbApp(App):
 
         # current directory by default (if class called elsewhere)
         self.directory: Path = (
-            directory if directory is not None else Path(".").resolve()
+            directory if directory is not None else Path.cwd().resolve()
         )
         self.musalb_data: dict = get_musalb_data(self.directory)
 
@@ -173,7 +176,7 @@ class MusalbApp(App):
         if isinstance(cover, Image.Image):
             new_theme_name: str = get_safe_dynamic_theme_name(cover)
 
-            if new_theme_name in self.available_themes.keys():
+            if new_theme_name in self.available_themes:
                 self.theme = new_theme_name
             else:
                 new_theme: Theme = generate_theme_from_cover(cover, new_theme_name)
@@ -187,7 +190,7 @@ class MusalbApp(App):
             elif cover_path.is_file() and cover_path.suffix in EXT_IMG:
                 new_theme_name: str = get_safe_dynamic_theme_name(cover_path)
 
-                if new_theme_name in self.available_themes.keys():
+                if new_theme_name in self.available_themes:
                     self.theme = new_theme_name
                 else:
                     new_theme: Theme = generate_theme_from_cover(

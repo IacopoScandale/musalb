@@ -8,13 +8,16 @@ from musalb.data.constants import (
     COMM_REFORMAT,
     INIT_METADATA_LABELS,
 )
+from musalb.logging_config import setup_logging
 
 
 def parse_arguments() -> Namespace:
     """
     get musalb command arguments
     """
-    parser = ArgumentParser(prog=COMM, description="Fast TUI / CLI editor for local music album metadata")
+    parser = ArgumentParser(
+        prog=COMM, description="Fast TUI / CLI editor for local music album metadata"
+    )
 
     parser.add_argument(
         "-d",
@@ -22,7 +25,7 @@ def parse_arguments() -> Namespace:
         type=lambda p: Path(p).resolve(),
         nargs="?",
         metavar="DIR",
-        default=Path(".").resolve(),
+        default=Path.cwd().resolve(),
         help="path of the album directory (default: current directory)",
     )
 
@@ -86,6 +89,8 @@ def main() -> None:
     """
     musalb cli
     """
+    setup_logging()
+
     args: Namespace = parse_arguments()
 
     if not args.command:

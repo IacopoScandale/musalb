@@ -1,11 +1,14 @@
+import logging
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from PIL.ImageFile import ImageFile
 from rich_pixels import Pixels
 from textual import on
 from textual.events import Resize
 from textual.widgets import Static
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class CoverPreview(Static):
@@ -58,8 +61,8 @@ class CoverPreview(Static):
             pixels: Pixels = Pixels.from_image(img)
             self.update(pixels)
             img.close()
-        except Exception:  # as e:
-            # self.notify(repr(e))
+        except (UnidentifiedImageError, OSError, ValueError):  # as e:
+            logger.exception("Failed to render cover preview for %s", filepath)
             self.update("(Cannot open the file)")
 
     def show_from_pixels(self, pixels: Pixels | None, fallback_text: str) -> None:

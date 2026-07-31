@@ -18,9 +18,9 @@ def get_musalb_data(album_dir: Path) -> dict:
             with open(metadata_file, "r", encoding="utf-8") as f:
                 return json.load(f)
         except json.JSONDecodeError:
-            return dict()
+            return {}
     else:
-        return dict()
+        return {}
 
 
 def merge_musalb_data(
@@ -53,7 +53,7 @@ def merge_musalb_data(
         with open(json_metadata, "r", encoding="utf-8") as f:
             old_data: dict[str, str] = json.load(f)
     else:
-        old_data = dict()
+        old_data = {}
 
     # ignore empty fields in new_data
     merged_data: dict[str, str] = {**old_data, **new_data}

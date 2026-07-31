@@ -2,9 +2,11 @@
 The second tab of the TUI
 """
 
+import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from mutagen import MutagenError
 from mutagen.easyid3 import EasyID3
 from mutagen.flac import FLAC
 from mutagen.mp3 import MP3
@@ -16,6 +18,7 @@ from rich_pixels import Pixels
 from textual import on, work
 from textual.app import ComposeResult
 from textual.containers import Center, Horizontal, Vertical
+from textual.css.query import NoMatches, WrongType
 from textual.widgets import (
     Button,
     DataTable,
@@ -39,6 +42,8 @@ from musalb.tui.widgets.cover_preview import CoverPreview
 
 if TYPE_CHECKING:
     from musalb.tui.app import MusalbApp
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 class AlbumTracks(Static):
@@ -188,7 +193,7 @@ class AlbumTracks(Static):
             try:
                 new_row_idx: int = table.get_row_index(key_to_find)
                 table.move_cursor(row=new_row_idx)
-            except Exception:
+            except KeyError:
                 # if the key does not exist anymore e.g., deleted file
                 table.move_cursor(row=0)
 
@@ -258,8 +263,8 @@ class AlbumTracks(Static):
             if audio and hasattr(audio, "info") and audio.info:
                 result["info"]["duration"] = getattr(audio.info, "length", 0)
                 result["info"]["bitrate"] = getattr(audio.info, "bitrate", 0)
-        except Exception:
-            pass
+        except (MutagenError, OSError):
+            logger.exception("Failed to read audio metadata from %s", filepath)
         return result
 
     def _format_track_number(self, track_str) -> str:
@@ -384,8 +389,9 @@ class AlbumTracks(Static):
                             continue
                         audio[k] = [v]
                 audio.save()
-        except Exception as e:
-            self.notify(f"Errore salvataggio: {e}", severity="error")
+        except (MutagenError, OSError) as e:
+            logger.exception("Failed to save track: %s", filepath)
+            self.notify(f"Errore salvataggio: {e!r}", severity="error")
 
     @on(Button.Pressed, "#btn-save-extra-tags")
     def _btn_save_extra_tags(self) -> None:
@@ -396,8 +402,8 @@ class AlbumTracks(Static):
         for key in self.current_custom_keys:
             try:
                 extra_data[key] = self.query_one(f"#cust_{key}", Input).value
-            except Exception:
-                pass
+            except (NoMatches, WrongType):
+                logger.warning("Custom tag input widget not found for key: %s", key)
 
         self._save_single_track(self.current_track_path, extra_data, is_extra=True)
 
@@ -462,8 +468,12 @@ class AlbumTracks(Static):
                         img.thumbnail((60, 30))
 
                         pixels = Pixels.from_image(img)
-                    except Exception:
-                        pass
+                    except (OSError, ValueError) as e:
+                        logger.warning(
+                            "Failed to generate thumbnail for cover in %s: %r",
+                            filepath,
+                            e,
+                        )
                     finally:
                         img.close()
 
@@ -611,7 +621,7 @@ class AlbumTracks(Static):
             mime = ""
         else:
             mime = f"({mime})"
-        info: str = f"{'Info':<14}" + ", ".join([dimensions, size_kb, mime])
+        info: str = f"{'Info':<14}" + f"{dimensions}, {size_kb}, {mime}"
         lbl_info.update(info)
 
         # button state

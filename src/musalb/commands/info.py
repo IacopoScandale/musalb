@@ -1,4 +1,5 @@
 import json
+import logging
 from pathlib import Path
 
 from rich import box
@@ -8,6 +9,8 @@ from musalb.data.constants import COMM, COMM_INIT, DIR_MUSALB, JSON_METADATA
 from musalb.data.utils import check_already_init
 from musalb.style.themes import console
 
+logger: logging.Logger = logging.getLogger(__name__)
+
 
 def get_metadata(directory: Path) -> dict[str, str]:
     json_metadata: Path = directory / DIR_MUSALB / JSON_METADATA
@@ -15,9 +18,10 @@ def get_metadata(directory: Path) -> dict[str, str]:
         with open(json_metadata, "r", encoding="utf-8") as f:
             metadata: dict[str, str] = json.load(f)
         return metadata
-    except Exception as e:
-        console.print(repr(e))
-        return dict()
+    except (OSError, json.JSONDecodeError) as e:
+        console.print(f"Error reading metadata: {e!r}")
+        logger.exception("Failed to read metadata from %s", json_metadata)
+        return {}
 
 
 def print_metadata(metadata: dict[str, str]) -> None:
