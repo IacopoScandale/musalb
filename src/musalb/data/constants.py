@@ -5,6 +5,7 @@ DIR_DATA: Path = DIR_ROOT / "src" / "musalb" / "data"
 DIR_STYLE: Path = DIR_ROOT / "src" / "musalb" / "style"
 CSS_ALBUM: Path = DIR_STYLE / "style.tcss"
 
+LOG_FILE: Path = DIR_ROOT / "musalb.log"
 
 # hardcoded file extensions
 EXT_IMG: set[str] = {".jpg", ".jpeg", ".png"}
