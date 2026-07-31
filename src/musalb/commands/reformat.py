@@ -8,6 +8,7 @@ from mutagen.mp3 import MP3, HeaderNotFoundError
 from mutagen.oggopus import OggOpus, OggOpusHeaderError
 from mutagen.oggvorbis import OggVorbis, OggVorbisHeaderError
 from rich import box
+from rich.markup import escape
 from rich.table import Table
 
 from musalb.commands.info import get_metadata, print_metadata
@@ -242,7 +243,7 @@ def comm_reformat(directory: Path) -> None:
         idx = 0
         for filename in ok:
             idx += 1
-            table.add_row(f"{idx}", f"{filename}", "[primary]ok[/primary]")
+            table.add_row(f"{idx}", f"{escape(filename)}", "[primary]ok[/primary]")
         for filename, msg in failed.items():
             idx += 1
             table.add_row(f"{idx}", f"{filename}", f"[error]error: {msg}[/error]")
