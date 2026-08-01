@@ -19,6 +19,7 @@ from textual import on, work
 from textual.app import ComposeResult
 from textual.containers import Center, Horizontal, Vertical
 from textual.css.query import NoMatches, WrongType
+from textual.widget import Widget
 from textual.widgets import (
     Button,
     DataTable,
@@ -27,6 +28,7 @@ from textual.widgets import (
     Static,
     TabbedContent,
     TabPane,
+    TextArea,
 )
 from textual.widgets._data_table import ColumnKey, RowKey
 
@@ -398,10 +400,16 @@ class AlbumTracks(Static):
         if not self.current_track_path or not self.current_track_path.exists():
             return
 
-        extra_data = {}
+        extra_data: dict = {}
         for key in self.current_custom_keys:
             try:
-                extra_data[key] = self.query_one(f"#cust_{key}", Input).value
+                widget: Widget = self.query_one(f"#cust_{key}")
+
+                if isinstance(widget, TextArea):
+                    extra_data[key] = widget.text
+                elif isinstance(widget, Input):
+                    extra_data[key] = widget.value
+
             except (NoMatches, WrongType):
                 logger.warning("Custom tag input widget not found for key: %s", key)
 
@@ -553,11 +561,23 @@ class AlbumTracks(Static):
 
         if self.current_custom_keys:
             for key in self.current_custom_keys:
-                val = custom_tags[key]
+                val = str(custom_tags[key])
+
+                is_multiline: bool = "\n" in val
+                row_classes: str = (
+                    "form-row multiline-row" if is_multiline else "form-row"
+                )
+
+                input_widget: TextArea | Input = (
+                    TextArea(text=val, id=f"cust_{key}", classes="multiline-input")
+                    if is_multiline
+                    else Input(value=val, id=f"cust_{key}")
+                )
+
                 row = Horizontal(
                     Label(f"{key.capitalize()}", classes="form-label"),
-                    Input(value=str(val), id=f"cust_{key}"),
-                    classes="form-row",
+                    input_widget,
+                    classes=row_classes,
                 )
                 await container.mount(row)
         else:

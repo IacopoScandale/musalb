@@ -95,6 +95,32 @@ Input:focus, Select:focus {
     min-width: 1;
 }
 
+.form-row Input {
+    width: 1fr;
+}
+
+
+.multiline-row {
+    height: auto;
+    min-height: 5;
+    max-height: 10;
+    margin-bottom: 1;
+}
+
+/* cfr Input */
+.multiline-input {
+    width: 1fr;
+    background: $surface;
+    color: $text;
+    border: none;
+    padding: 0;
+}
+
+.multiline-input:focus {
+    background: $background;
+}
+
+
 /* tab 1 */
 #tab1-content {
     width: 1fr;
